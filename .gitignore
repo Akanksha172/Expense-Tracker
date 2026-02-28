@@ -1,0 +1,27 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Maven wrapper jar (downloaded automatically)
+.mvn/wrapper/maven-wrapper.jar
+
+# H2 database files
+data/
+
+# Logs
+*.log
+

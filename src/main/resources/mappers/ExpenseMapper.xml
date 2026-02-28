@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.expense.tracker.dao.ExpenseMapper">
+
+    <resultMap id="ExpenseResultMap" type="com.expense.tracker.model.Expense">
+        <id property="id" column="id"/>
+        <result property="amount" column="amount"/>
+        <result property="description" column="description"/>
+        <result property="expenseDate" column="expense_date"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="categoryName" column="category_name"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.expense.tracker.model.Expense" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO expenses (amount, description, expense_date, category_id, user_id)
+        VALUES (#{amount}, #{description}, #{expenseDate}, #{categoryId}, #{userId})
+    </insert>
+
+    <select id="findById" resultMap="ExpenseResultMap">
+        SELECT e.*, c.name AS category_name
+        FROM expenses e
+        LEFT JOIN categories c ON e.category_id = c.id
+        WHERE e.id = #{id}
+    </select>
+
+    <select id="findByUserId" resultMap="ExpenseResultMap">
+        SELECT e.*, c.name AS category_name
+        FROM expenses e
+        LEFT JOIN categories c ON e.category_id = c.id
+        WHERE e.user_id = #{userId}
+        ORDER BY e.expense_date DESC
+    </select>
+
+    <select id="findByUserIdAndDateRange" resultMap="ExpenseResultMap">
+        SELECT e.*, c.name AS category_name
+        FROM expenses e
+        LEFT JOIN categories c ON e.category_id = c.id
+        WHERE e.user_id = #{userId}
+          AND e.expense_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY e.expense_date DESC
+    </select>
+
+    <select id="findByUserIdAndCategoryId" resultMap="ExpenseResultMap">
+        SELECT e.*, c.name AS category_name
+        FROM expenses e
+        LEFT JOIN categories c ON e.category_id = c.id
+        WHERE e.user_id = #{userId}
+          AND e.category_id = #{categoryId}
+        ORDER BY e.expense_date DESC
+    </select>
+
+    <select id="findByUserIdWithFilters" resultMap="ExpenseResultMap">
+        SELECT e.*, c.name AS category_name
+        FROM expenses e
+        LEFT JOIN categories c ON e.category_id = c.id
+        WHERE e.user_id = #{userId}
+        <if test="categoryId != null">
+            AND e.category_id = #{categoryId}
+        </if>
+        <if test="startDate != null">
+            AND e.expense_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND e.expense_date &lt;= #{endDate}
+        </if>
+        ORDER BY e.expense_date DESC
+    </select>
+
+    <update id="update" parameterType="com.expense.tracker.model.Expense">
+        UPDATE expenses
+        SET amount = #{amount},
+            description = #{description},
+            expense_date = #{expenseDate},
+            category_id = #{categoryId}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM expenses WHERE id = #{id}
+    </delete>
+
+</mapper>
+
